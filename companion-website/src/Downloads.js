@@ -1,19 +1,5 @@
 import React, { useEffect, useState } from "react";
-import {
-  useRouteMatch,
-  Link
-} from "react-router-dom";
-import {
-  Container,
-  Header,
-  Table,
-  Popup,
-  Message,
-  Button,
-  Input,
-  Icon,
-  Dropdown,
-} from "semantic-ui-react";
+import { useRouteMatch, Link } from "react-router-dom";
 import downloads from "./downloads.json";
 import queryString from "query-string";
 import { CopyToClipboard } from "react-copy-to-clipboard";
@@ -85,164 +71,147 @@ export function searchFiles(downloads, search) {
     if (!search) {
       return true;
     } else {
-      let match = false;
-      let searchLower = search.toLowerCase();
-
-      Object.entries(download).map(([, value]) => {
-        if (value.indexOf) {
-          match = match || value.toLowerCase().indexOf(searchLower) >= 0;
-        }
-      });
-      return match;
+      const searchLower = search.toLowerCase();
+      return Object.values(download).some(
+        (value) =>
+          typeof value === "string" && value.toLowerCase().includes(searchLower)
+      );
     }
   });
 }
 
+const FILTERS = [
+  { label: "All", to: RESOURCES, type: FILETYPE_ALL },
+  { label: "Slides", to: PREZOS, type: FILETYPE_PPTX },
+  { label: "Books", to: DOWNLOADS, type: FILETYPE_DOWNLOADS },
+];
+
+/**
+ * Make a short link to the download.
+ * @param {object} download The file entry.
+ */
+export const makeShortLink = (download) => {
+  // Change the domain so that it is easier to make sense of the lowercase "l"
+  const domain = document.location.origin.replace("ai1l", "Ai1L");
+  return `${domain}?${download.short}`;
+};
+
+const displayTitle = (download) =>
+  isSlide(download) ? download.title.replace(/^Slides: /, "") : download.title;
+
 const Downloads = () => {
   const [fileType, setFileType] = useState(FILETYPE_ALL);
-  const [message, setMessage] = useState(null);
-  const [search, setSearch] = useState(null);
+  const [copied, setCopied] = useState(null);
+  const [search, setSearch] = useState("");
 
   const match = useRouteMatch();
 
   // Determine the file type based on the React router
   useEffect(() => {
-    if (match.path === PREZOS ) {
-      filterDownloads(FILETYPE_PPTX);
+    if (match.path === PREZOS) {
+      setFileType(FILETYPE_PPTX);
+    } else if (match.path === DOWNLOADS) {
+      setFileType(FILETYPE_DOWNLOADS);
+    } else {
+      setFileType(FILETYPE_ALL);
     }
-    else if (match.path === DOWNLOADS ) {
-      filterDownloads(FILETYPE_DOWNLOADS);
-    }
-    else {
-      filterDownloads(FILETYPE_ALL);
-    }
-  }, [match]);
+  }, [match.path]);
 
-  /**
-   * Make a short link to the download.
-   * @param {string} download The file entry.
-   */
-  const makeShortLink = (download) => {
-    // Change the domain so that it is easier to make sense of the lowercase "l"
-    const domain = document.location.origin.replace("ai1l", "Ai1L");
+  // Hide the "copied" notice after a moment
+  useEffect(() => {
+    if (!copied) return undefined;
+    const timer = setTimeout(() => setCopied(null), 3000);
+    return () => clearTimeout(timer);
+  }, [copied]);
 
-    return `${domain}?${download.short}`;
-  };
-
-  /**
-   * The type of file to filter on.
-   * @param {string} filter Instance of FILETYPE_ALL or FILETYPE_DOWNLOADS, FILETYPE_PPTX
-   */
-  const filterDownloads = (filter) => {
-    setFileType(filter);
-  };
-
-  // Hide the message we are about to show in a bit
-  if (message) {
-    setTimeout(() => setMessage(null), 3000);
-  }
-
-  const filteredDownloads = downloads
-    ? searchFiles(filterFiles(downloads, fileType), search)
-    : null;
+  const filteredDownloads = searchFiles(filterFiles(downloads, fileType), search);
 
   return (
-    <Container text>
-      <Header as="h1" dividing>
-        Downloads
-      </Header>
+    <div className="page">
+      <header className="page-header">
+        <h1>Downloads</h1>
+        <p className="lead">
+          Slides for each session plus free books and further reading.
+        </p>
+      </header>
 
-      {message && message.length > 0 && (
-        <Message success>
-          The link has been copied to the clipboard
-        </Message>
+      <div className="toolbar">
+        <nav className="segmented" aria-label="Filter downloads">
+          {FILTERS.map((filter) => (
+            <Link
+              key={filter.label}
+              to={filter.to}
+              className={`segmented__item${fileType === filter.type ? " is-active" : ""}`}
+              aria-current={fileType === filter.type ? "page" : undefined}
+            >
+              {filter.label}
+            </Link>
+          ))}
+        </nav>
+        <label className="search">
+          <span className="visually-hidden">Search downloads</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="search__icon">
+            <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          <input
+            type="search"
+            placeholder="Search titles, authors, topics"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </label>
+      </div>
+
+      <p className="result-count" aria-live="polite">
+        {filteredDownloads.length} {filteredDownloads.length === 1 ? "file" : "files"}
+      </p>
+
+      {filteredDownloads.length === 0 ? (
+        <div className="empty-state">
+          <h2>No files match</h2>
+          <p>Try a different search or filter.</p>
+        </div>
+      ) : (
+        <ul className="download-list">
+          {filteredDownloads.map((item) => (
+            <li className="download-card" key={item.short}>
+              <div className="download-card__body">
+                <span className={`tag ${isSlide(item) ? "tag--slides" : "tag--book"}`}>
+                  {isSlide(item) ? "Slides" : "Book"}
+                </span>
+                <h2 className="download-card__title">{displayTitle(item)}</h2>
+                {item.author && <p className="download-card__author">{item.author}</p>}
+                {item.description && (
+                  <p className="download-card__desc">{item.description}</p>
+                )}
+              </div>
+              <div className="download-card__actions">
+                <button type="button" className="btn btn--primary btn--sm" onClick={() => downloadFile(item.file)}>
+                  {item.file_pptx ? "PDF" : "Download"}
+                </button>
+                {item.file_pptx && (
+                  <button type="button" className="btn btn--secondary btn--sm" onClick={() => downloadFile(item.file_pptx)}>
+                    PowerPoint
+                  </button>
+                )}
+                <CopyToClipboard text={makeShortLink(item)} onCopy={() => setCopied(item.short)}>
+                  <button type="button" className="btn btn--ghost btn--sm">
+                    {copied === item.short ? "Copied" : "Copy link"}
+                  </button>
+                </CopyToClipboard>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
 
-      <Button.Group>
-        <Button
-          as={Link}
-          to={RESOURCES}
-          active={fileType === FILETYPE_ALL}
-        >
-          All
-        </Button>
-        <Button
-          as={Link}
-          to={PREZOS}
-          active={fileType === FILETYPE_PPTX}
-        >
-          Slides (Powerpoints)
-        </Button>
-        <Button
-          as={Link}
-          to={DOWNLOADS}
-          active={fileType === FILETYPE_DOWNLOADS}
-        >
-          Books
-        </Button>
-      </Button.Group>
-
-      <Input
-        style={{ float: "right" }}
-        icon
-        placeholder="Search..."
-        onChange={(e, d) => setSearch(d.value)}
-      >
-        <input />
-        <Icon name="search" />
-      </Input>
-
-      {filteredDownloads.length === 0 && (
-        <Message warning>
-          <Message.Header>No Files Match</Message.Header>
-          <p>No files match the given search.</p>
-        </Message>
+      {copied && (
+        <div className="toast" role="status">
+          Link copied to the clipboard
+        </div>
       )}
-
-      {filteredDownloads.length > 0 && (
-          <Table celled>
-            <Table.Header>
-              <Table.Row>
-                <Table.HeaderCell colSpan="3">Title</Table.HeaderCell>
-              </Table.Row>
-            </Table.Header>
-
-            <Table.Body>
-              {filteredDownloads.map((item, index) => (
-                <Table.Row key={index}>
-                  <Table.Cell>
-                    <Popup
-                      content={item.description}
-                      trigger={<div>{item.title}</div>}
-                    />
-                  </Table.Cell>
-                  <Table.Cell>
-                    <Button.Group>
-                      <Button onClick={() => downloadFile(item.file)}>Download</Button>
-                      <Dropdown
-                        className='button icon'
-                        floating
-                      >
-                        <Dropdown.Menu>
-                        {item.file_pptx ? <Dropdown.Item onClick={() => downloadFile(item.file)}>Download (PDF format)</Dropdown.Item> : <Dropdown.Item onClick={() => downloadFile(item.file)}>Download</Dropdown.Item>}
-                          {item.file_pptx ? <Dropdown.Item onClick={() => downloadFile(item.file_pptx)}>Download (PowerPoint format)</Dropdown.Item> : <></> }
-                          <CopyToClipboard text={makeShortLink(item)}>
-                            <Dropdown.Item
-                              onClick={() => setMessage("Copied to the clipboard!")}
-                            >
-                              Copy Link
-                            </Dropdown.Item>
-                          </CopyToClipboard>
-                        </Dropdown.Menu>
-                      </Dropdown>
-                    </Button.Group>
-                  </Table.Cell>
-                </Table.Row>
-              ))}
-            </Table.Body>
-          </Table>
-        )}
-    </Container>
+    </div>
   );
 };
 

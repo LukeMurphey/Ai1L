@@ -24,7 +24,10 @@
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
-    "audit-fix": "npx yarn-audit-fix"
+    "audit-fix": "npx yarn-audit-fix",
+    "dev": "env -i HOME=$HOME PATH=/usr/local/bin:/usr/bin:/bin BROWSER=$BROWSER bash -c 'source ~/.nvm/nvm.sh && nvm exec 16 node node_modules/react-scripts/bin/react-scripts.js start'",
+    "build:node16": "env -i HOME=$HOME PATH=/usr/local/bin:/usr/bin:/bin BROWSER=$BROWSER bash -c 'source ~/.nvm/nvm.sh && nvm exec 16 node node_modules/react-scripts/bin/react-scripts.js build'",
+    "preview": "yarn build:node16 && npx --yes http-server build -p 5055 -s"
   },
   "eslintConfig": {
     "extends": "react-app"

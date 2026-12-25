@@ -1,40 +1,48 @@
 import React, { Component } from "react";
-import { Container, Menu, Message } from "semantic-ui-react";
 import {
   HashRouter as Router,
   Switch,
   Route,
-  Link,
-  useRouteMatch
+  NavLink,
 } from "react-router-dom";
 import GetBook from "./GetBook";
 import About from "./About";
 import Downloads, { downloadFileFromQuery } from "./Downloads";
-import { MAIN, PREZOS, RESOURCES, DOWNLOADS, ABOUT} from "./URLs";
+import { MAIN, PREZOS, RESOURCES, DOWNLOADS, ABOUT } from "./URLs";
 import "./App.css";
 
-/**
- * This class offers a menu entry for a tab that works with the React router to show the tab when clicked.
- */
-function TabMenuItem({ label, to, activeOnlyWhenExact }) {
-  let match = useRouteMatch({
-    path: to,
-    exact: activeOnlyWhenExact
-  });
-
-  return (
-    <Menu.Item
-      name={label}
-      active={match}
-      style={{ color: "white" }}
-    >
-      <Link to={to}>{label}</Link>
-    </Menu.Item>
+const isDownloadsRoute = (match, location) =>
+  [RESOURCES, PREZOS, DOWNLOADS].some((path) =>
+    location.pathname.startsWith(path)
   );
-}
 
 /**
- * This component shows the main site tabs and uses a React router to show the content based on the URL.
+ * The site header with the brand and primary navigation.
+ */
+export const SiteHeader = () => (
+  <header className="site-header">
+    <div className="site-header__inner">
+      <NavLink to={MAIN} className="brand" aria-label="Apologetics in One Lesson home">
+        <span className="brand__mark" aria-hidden="true">Ai1L</span>
+        <span className="brand__name">Apologetics in (almost) One Lesson</span>
+      </NavLink>
+      <nav className="site-nav" aria-label="Primary">
+        <NavLink exact to={MAIN} className="site-nav__link" activeClassName="is-active">
+          Get the Book
+        </NavLink>
+        <NavLink to={RESOURCES} isActive={isDownloadsRoute} className="site-nav__link" activeClassName="is-active">
+          Downloads
+        </NavLink>
+        <NavLink to={ABOUT} className="site-nav__link" activeClassName="is-active">
+          About
+        </NavLink>
+      </nav>
+    </div>
+  </header>
+);
+
+/**
+ * This component shows the main site navigation and uses a React router to show the content based on the URL.
  */
 class MainSite extends Component {
   render() {
@@ -44,47 +52,39 @@ class MainSite extends Component {
 
     return (
       <Router>
-        <Container
-          fluid
-          style={{
-            backgroundColor: "#009ec2",
-            padding: "8px",
-            marginBottom: 16
-          }}
-        >
-          <Container text>
-            <Menu
-              pointing
-              secondary
-              inverted
-              style={{ borderColor: "#009ec2" }}
-            >
-              <TabMenuItem to="/" label="Get the Book" activeOnlyWhenExact={true} />
-              <TabMenuItem to="/resources" label="Downloads" />
-              <TabMenuItem to="/about" label="About" />
-            </Menu>
-          </Container>
-        </Container>
+        <div className="site">
+          <SiteHeader />
 
-        {downloadMessage ? <Message style={{padding: 16}} negative>{downloadMessage}</Message> : <React.Fragment />}
+          <main className="site-main">
+            {downloadMessage && (
+              <div className="notice notice--error" role="alert">
+                {downloadMessage}
+              </div>
+            )}
 
-        <Switch>
-          <Route exact path={MAIN}>
-            <GetBook />
-          </Route>
-          <Route path={RESOURCES}>
-            <Downloads />
-          </Route>
-          <Route path={PREZOS}>
-            <Downloads />
-          </Route>
-          <Route path={DOWNLOADS}>
-            <Downloads />
-          </Route>
-          <Route path={ABOUT}>
-            <About />
-          </Route>
-        </Switch>
+            <Switch>
+              <Route exact path={MAIN}>
+                <GetBook />
+              </Route>
+              <Route path={RESOURCES}>
+                <Downloads />
+              </Route>
+              <Route path={PREZOS}>
+                <Downloads />
+              </Route>
+              <Route path={DOWNLOADS}>
+                <Downloads />
+              </Route>
+              <Route path={ABOUT}>
+                <About />
+              </Route>
+            </Switch>
+          </main>
+
+          <footer className="site-footer">
+            <p>Free study materials for Bible classes and small groups.</p>
+          </footer>
+        </div>
       </Router>
     );
   }

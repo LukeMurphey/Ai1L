@@ -1,71 +1,66 @@
 import React from "react";
-import { Button, Container, Grid, Header, Image } from "semantic-ui-react";
+import { Link } from "react-router-dom";
+import { RESOURCES } from "./URLs";
 
-const GetBook = () => {
-  const downloadFile = (file) => {
-    window.open(`files\\${file}`);
-  };
+export const BUY_URL =
+  "https://www.lulu.com/en/us/shop/luke-murphey/apologetics-in-almost-one-lesson/paperback/product-149j4mvr.html";
 
-  const openLink = (url) => {
-    window.open(url);
-  };
+const GetBook = () => (
+  <div className="page">
+    <section className="hero">
+      <div className="hero__cover">
+        <img
+          src="/Single Lesson Cover.png"
+          alt="Cover of Apologetics in (almost) One Lesson"
+        />
+      </div>
+      <div className="hero__body">
+        <p className="eyebrow">Study guide for classes and small groups</p>
+        <h1 className="hero__title">Apologetics in (almost) One Lesson</h1>
+        <p className="lead">
+          A defense of the New Testament the way the New Testament defends
+          itself: as eyewitness testimony centered on the resurrection.
+        </p>
 
-  return (
-    <Container text>
-      <Header as="h1" dividing>
-        Apologetics in (almost) One Lesson
-      </Header>
+        <div className="actions">
+          <a className="btn btn--primary" href="files/study_guide.pdf" target="_blank" rel="noopener noreferrer">
+            Download book (free PDF)
+          </a>
+          <a className="btn btn--secondary" href={BUY_URL} target="_blank" rel="noopener noreferrer">
+            Buy the printed book
+          </a>
+        </div>
+        <p className="fine-print">
+          The material is free. The printed guide costs only what printing
+          costs; the author makes no profit.
+        </p>
+      </div>
+    </section>
 
-      <Grid>
-        <Grid.Column width={5}>
-          <Image bordered rounded src="/Single Lesson Cover.png" />
-          <div style={{ marginTop: 12 }}>
-            <Button
-              onClick={() =>
-                openLink(
-                  "https://www.lulu.com/en/us/shop/luke-murphey/apologetics-in-almost-one-lesson/paperback/product-149j4mvr.html"
-                )
-              }
-              style={{ width: "100%" }}
-            >
-              Buy the book
-            </Button>
-          </div>
-          <div style={{ marginTop: 12 }}>
-            <Button
-              onClick={() => downloadFile("study_guide.pdf")}
-              style={{ width: "100%" }}
-            >
-              Download book
-            </Button>
-          </div>
-        </Grid.Column>
-        <Grid.Column width={11}>
-          <div>
-            This guide provides students with a defense of the New Testament.
-            Specifically, it focuses on a defense of two of the New Testament's
-            claims:
-            <ol>
-              <li>Jesus of Nazareth was resurrected</li>
-              <li>
-                The primary source accounts (the New Testament) came from
-                eyewitnesses
-              </li>
-            </ol>
-            This content was written in order to make evidences approachable and
-            easier to defend while also exposing Christians to some of the
-            latest relevant research in New Testament studies.
-          </div>
-
-          <div>
-            This material is provided free of charge. The printed study guide is
-            not free but the price is entirely for printing (the author does not
-            make a profit).
-          </div>
-        </Grid.Column>
-      </Grid>
-    </Container>
-  );
-};
+    <section className="panel">
+      <h2>What the guide defends</h2>
+      <ol className="claims">
+        <li>
+          <span className="claims__num">1</span>
+          <span>Jesus of Nazareth was resurrected.</span>
+        </li>
+        <li>
+          <span className="claims__num">2</span>
+          <span>
+            The primary source accounts (the New Testament) came from
+            eyewitnesses.
+          </span>
+        </li>
+      </ol>
+      <p>
+        It makes the evidence approachable and easier to defend, while
+        introducing some of the latest research in New Testament studies.
+      </p>
+      <Link className="text-link" to={RESOURCES}>
+        Browse slides and further reading &rarr;
+      </Link>
+    </section>
+  </div>
+);
 
 export default GetBook;
